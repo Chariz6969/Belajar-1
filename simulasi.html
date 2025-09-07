@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Reaksi NaOH + HCl → NaCl + H₂O</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .reaction-equation {
+            font-size: 2rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .visualization-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .beaker {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .beaker-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .beaker-visual {
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        button {
+            background: #ff7e5f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background: #ff6347;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .explanation {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .explanation h2 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .explanation p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        
+        .na { background-color: #ff5252; }     /* Natrium - merah */
+        .oh { background-color: #4fc3f7; }     /* OH - biru */
+        .h { background-color: #69f0ae; }      /* Hidrogen - hijau */
+        .cl { background-color: #ffeb3b; }     /* Klorin - kuning */
+        .h2o { background-color: #42a5f5; }    /* Air - biru */
+        .nacl { background-color: #ffffff; }   /* Garam - putih */
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .collision-effect {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes collide {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .visualization-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .reaction-equation {
+                font-size: 1.5rem;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Visualisasi Reaksi Kimia: NaOH + HCl → NaCl + H₂O</h1>
+            <p class="subtitle">Simulasi interaktif reaksi antara natrium hidroksida dan asam klorida</p>
+            <div class="reaction-equation">
+                NaOH + HCl → NaCl + H₂O
+            </div>
+        </header>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ff5252;"></div>
+                <span>Ion Na⁺ (Natrium)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #4fc3f7;"></div>
+                <span>Ion OH⁻ (Hidroksida)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #69f0ae;"></div>
+                <span>Ion H⁺ (Hidrogen)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffeb3b;"></div>
+                <span>Ion Cl⁻ (Klorin)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffffff;"></div>
+                <span>NaCl (Garam)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #42a5f5;"></div>
+                <span>H₂O (Air)</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="start-btn">Mulai Reaksi</button>
+            <button id="reset-btn">Reset</button>
+            <button id="slow-btn">Lambatkan</button>
+            <button id="speed-btn">Percepat</button>
+        </div>
+        
+        <div class="visualization-container">
+            <div class="beaker">
+                <h2 class="beaker-title">Larutan NaOH</h2>
+                <div class="beaker-visual" id="naoh-beaker">
+                    <!-- Partikel akan ditambahkan oleh JavaScript -->
+                </div>
+            </div>
+            
+            <div class="beaker">
+                <h2 class="beaker-title">Larutan HCl</h2>
+                <div class="beaker-visual" id="hcl-beaker">
+                    <!-- Partikel akan ditambahkan oleh JavaScript -->
+                </div>
+            </div>
+            
+            <div class="beaker">
+                <h2 class="beaker-title">Hasil Reaksi: NaCl + H₂O</h2>
+                <div class="beaker-visual" id="result-beaker">
+                    <!-- Partikel akan ditambahkan oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <h2>Penjelasan Reaksi Kimia</h2>
+            <p>Reaksi antara natrium hidroksida (NaOH) dan asam klorida (HCl) adalah contoh reaksi netralisasi antara basa kuat dan asam kuat. Reaksi ini menghasilkan garam dapur (natrium klorida, NaCl) dan air (H₂O).</p>
+            <p>Persamaan kimia untuk reaksi ini adalah: <strong>NaOH + HCl → NaCl + H₂O</strong></p>
+            <p>Dalam visualisasi di atas, kita dapat melihat partikel-partikel yang mewakili ion-ion yang terlibat dalam reaksi. Ion Na⁺ (merah) dari NaOH bergabung dengan ion Cl⁻ (kuning) dari HCl membentuk NaCl, sementara ion OH⁻ (biru) dan H⁺ (hijau) bergabung membentuk molekul air H₂O.</p>
+            <p>Perhatikan efek tumbukan yang terjadi antara partikel-partikel, yang mensimulasikan bagaimana reaksi kimia terjadi pada tingkat molekuler.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const naohBeaker = document.getElementById('naoh-beaker');
+            const hclBeaker = document.getElementById('hcl-beaker');
+            const resultBeaker = document.getElementById('result-beaker');
+            const startBtn = document.getElementById('start-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const slowBtn = document.getElementById('slow-btn');
+            const speedBtn = document.getElementById('speed-btn');
+            
+            let animationId;
+            let particles = [];
+            let animationSpeed = 1;
+            let reactionStarted = false;
+            
+            // Inisialisasi partikel
+            function initializeParticles() {
+                // Hapus partikel yang ada
+                particles = [];
+                naohBeaker.innerHTML = '';
+                hclBeaker.innerHTML = '';
+                resultBeaker.innerHTML = '';
+                
+                // Buat partikel NaOH (Na+ dan OH-)
+                for (let i = 0; i < 12; i++) {
+                    createParticle('na', naohBeaker);
+                    createParticle('oh', naohBeaker);
+                }
+                
+                // Buat partikel HCl (H+ dan Cl-)
+                for (let i = 0; i < 12; i++) {
+                    createParticle('h', hclBeaker);
+                    createParticle('cl', hclBeaker);
+                }
+                
+                reactionStarted = false;
+                startBtn.disabled = false;
+            }
+            
+            // Buat partikel baru
+            function createParticle(type, container) {
+                const particle = document.createElement('div');
+                particle.className = `particle ${type}`;
+                
+                // Ukuran partikel berdasarkan jenis
+                const size = type === 'h2o' ? 12 : 
+                            type === 'nacl' ? 8 : 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posisi acak dalam container
+                const maxX = container.offsetWidth - size;
+                const maxY = container.offsetHeight - size;
+                
+                const x = Math.random() * maxX;
+                const y = Math.random() * maxY;
+                
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                // Kecepatan acak
+                const speedX = (Math.random() - 0.5) * 2;
+                const speedY = (Math.random() - 0.5) * 2;
+                
+                container.appendChild(particle);
+                
+                particles.push({
+                    element: particle,
+                    type: type,
+                    x: x,
+                    y: y,
+                    speedX: speedX,
+                    speedY: speedY,
+                    container: container,
+                    size: size
+                });
+            }
+            
+            // Deteksi tumbukan dan buat efek
+            function checkCollisions() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p1 = particles[i];
+                        const p2 = particles[j];
+                        
+                        // Jika partikel berada di container yang sama
+                        if (p1.container === p2.container) {
+                            const dx = p1.x - p2.x;
+                            const dy = p1.y - p2.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            // Jika partikel bertumbukan
+                            if (distance < (p1.size/2 + p2.size/2)) {
+                                // Ubah arah partikel
+                                [p1.speedX, p2.speedX] = [p2.speedX, p1.speedX];
+                                [p1.speedY, p2.speedY] = [p2.speedY, p1.speedY];
+                                
+                                // Buat efek visual tumbukan
+                                createCollisionEffect((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, p1.container);
+                                
+                                // Jika reaksi sudah dimulai, coba bentuk senyawa baru
+                                if (reactionStarted && p1.container === resultBeaker && p2.container === resultBeaker) {
+                                    tryFormCompound(p1, p2);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Coba bentuk senyawa baru dari partikel
+            function tryFormCompound(p1, p2) {
+                const types = [p1.type, p2.type].sort().join('-');
+                
+                switch(types) {
+                    case 'cl-na':
+                    case 'na-cl':
+                        if (Math.random() > 0.95) {
+                            transformParticlesTo(p1, p2, 'nacl');
+                        }
+                        break;
+                    case 'h-oh':
+                    case 'oh-h':
+                        if (Math.random() > 0.95) {
+                            transformParticlesTo(p1, p2, 'h2o');
+                        }
+                        break;
+                }
+            }
+            
+            // Ubah dua partikel menjadi senyawa baru
+            function transformParticlesTo(p1, p2, newType) {
+                // Simpan posisi dan container
+                const x = (p1.x + p2.x) / 2;
+                const y = (p1.y + p2.y) / 2;
+                const container = p1.container;
+                
+                // Hapus partikel lama
+                p1.element.remove();
+                p2.element.remove();
+                particles = particles.filter(part => part !== p1 && part !== p2);
+                
+                // Buat partikel baru
+                createParticle(newType, container);
+                particles[particles.length - 1].x = x;
+                particles[particles.length - 1].y = y;
+                
+                // Buat efek visual
+                createCollisionEffect(x, y, container, true);
+            }
+            
+            // Buat efek visual tumbukan
+            function createCollisionEffect(x, y, container, isReaction = false) {
+                const effect = document.createElement('div');
+                effect.className = 'collision-effect';
+                effect.style.left = `${x}px`;
+                effect.style.top = `${y}px`;
+                
+                if (isReaction) {
+                    effect.style.background = 'radial-gradient(circle, #fffc00, transparent)';
+                    effect.style.width = '40px';
+                    effect.style.height = '40px';
+                }
+                
+                container.appendChild(effect);
+                
+                // Animasi efek
+                effect.style.animation = `collide 0.5s forwards`;
+                
+                // Hapus efek setelah animasi selesai
+                setTimeout(() => {
+                    effect.remove();
+                }, 500);
+            }
+            
+            // Animasi partikel
+            function animateParticles() {
+                particles.forEach(particle => {
+                    // Update posisi
+                    particle.x += particle.speedX * animationSpeed;
+                    particle.y += particle.speedY * animationSpeed;
+                    
+                    // Batas container
+                    const maxX = particle.container.offsetWidth - particle.size;
+                    const maxY = particle.container.offsetHeight - particle.size;
+                    
+                    // Pantulan dari dinding
+                    if (particle.x <= 0 || particle.x >= maxX) {
+                        particle.speedX *= -1;
+                        // Geser partikel agar tidak terjebak di dinding
+                        particle.x = particle.x <= 0 ? 0 : maxX;
+                    }
+                    
+                    if (particle.y <= 0 || particle.y >= maxY) {
+                        particle.speedY *= -1;
+                        // Geser partikel agar tidak terjebak di dinding
+                        particle.y = particle.y <= 0 ? 0 : maxY;
+                    }
+                    
+                    // Terapkan posisi baru
+                    particle.element.style.left = `${particle.x}px`;
+                    particle.element.style.top = `${particle.y}px`;
+                });
+                
+                // Deteksi tumbukan
+                checkCollisions();
+                
+                animationId = requestAnimationFrame(animateParticles);
+            }
+            
+            // Simulasi reaksi kimia
+            function startReaction() {
+                // Hentikan animasi sebelumnya
+                cancelAnimationFrame(animationId);
+                
+                // Pindahkan partikel ke beaker hasil
+                particles.forEach(particle => {
+                    resultBeaker.appendChild(particle.element);
+                    particle.container = resultBeaker;
+                    
+                    // Beri kecepatan acak yang lebih tinggi untuk simulasi reaksi
+                    particle.speedX = (Math.random() - 0.5) * 3;
+                    particle.speedY = (Math.random() - 0.5) * 3;
+                });
+                
+                // Tambahkan lebih banyak partikel hasil
+                for (let i = 0; i < 10; i++) {
+                    createParticle('nacl', resultBeaker);
+                    createParticle('h2o', resultBeaker);
+                }
+                
+                reactionStarted = true;
+                startBtn.disabled = true;
+                
+                // Mulai animasi
+                animateParticles();
+            }
+            
+            // Event listeners
+            startBtn.addEventListener('click', startReaction);
+            
+            resetBtn.addEventListener('click', function() {
+                cancelAnimationFrame(animationId);
+                initializeParticles();
+                animateParticles();
+            });
+            
+            slowBtn.addEventListener('click', function() {
+                animationSpeed = Math.max(0.2, animationSpeed - 0.2);
+            });
+            
+            speedBtn.addEventListener('click', function() {
+                animationSpeed = Math.min(2, animationSpeed + 0.2);
+            });
+            
+            // Inisialisasi awal
+            initializeParticles();
+            animateParticles();
+        });
+    </script>
+</body>
+</html>
